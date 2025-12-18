@@ -19,6 +19,7 @@ dependencies = [
     "asyncio",
     "python-multipart",
     "websockets",
-    "numpy"
+    "numpy",
+    "twitchio"
 ]
 
