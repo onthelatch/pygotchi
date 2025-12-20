@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaMaGoTcHi OBS</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #canvas-pixels {
+            image-rendering: pixelated;
+            width: 100%;
+            height: auto;
+            max-height: 100%;
+            aspect-ratio: 32/16;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container">
+        <div id="canvas-pixels"></div>
+    </div>
+
+    <script>
+        // Websockets relative path
+        const wsProtocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+        const wsHost = window.location.hostname;
+        const wsPort = window.location.port ? `:${window.location.port}` : "";
+
+        // Web Video API setup
+        const canvas = document.createElement("canvas");
+        canvas.id = "canvas-render";
+        canvas.width = 32;
+        canvas.height = 16;
+        const ctx = canvas.getContext("2d");
+
+        // Append canvas to div, but we will style the canvas directly via CSS if needed
+        const container = document.getElementById("canvas-pixels");
+        canvas.style.width = "100%";
+        canvas.style.height = "100%";
+        canvas.style.imageRendering = "pixelated";
+        container.appendChild(canvas);
+
+        const wsScreen = new WebSocket(`${wsProtocol}${wsHost}${wsPort}/ws/video`);
+
+        wsScreen.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+
+            if (data.matrix) {
+                drawMatrix(data.matrix);
+            }
+        };
+
+        // Function to draw pixels
+        function drawMatrix(matrix) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);  // Clear previous frame
+            ctx.fillStyle = "black";
+
+            for (let y = 0; y < matrix.length; y++) {
+                for (let x = 0; x < matrix[y].length; x++) {
+                    if (matrix[y][x]) {
+                        ctx.fillRect(x, y, 1, 1);
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
